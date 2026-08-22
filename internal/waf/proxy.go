@@ -196,8 +196,29 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	inputs := s.inputs(r, body)
 	if det := s.engine.Inspect(inputs); det != nil {
-		s.block(w, r, requestID, clientIP, http.StatusForbidden, *det, true, requestBytes(r, body))
-		return
+		if det.Action == "log" {
+			_ = s.auditor.Write(logging.AuditEntry{
+				Timestamp:  time.Now().UTC().Format(time.RFC3339),
+				Service:    config.ServiceName,
+				RequestID:  requestID,
+				Decision:   "allowed",
+				RemoteIP:   clientIP,
+				Method:     r.Method,
+				Path:       r.URL.Path,
+				Query:      r.URL.RawQuery,
+				Reason:     "log rule: " + det.Reason,
+				RuleID:     det.RuleID,
+				Category:   det.Category,
+				Severity:   det.Severity,
+				UserAgent:  r.UserAgent(),
+				Bytes:      requestBytes(r, body),
+				WAFEnabled: true,
+				Target:     s.target.String(),
+			})
+		} else {
+			s.block(w, r, requestID, clientIP, http.StatusForbidden, *det, true, requestBytes(r, body))
+			return
+		}
 	}
 	r.Body = io.NopCloser(bytes.NewReader(body))
 	r.ContentLength = int64(len(body))

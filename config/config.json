@@ -15,11 +15,10 @@
         "rate_limit_block_seconds": 120,
         "trust_proxy_headers": false,
         "preserve_host": false,
-        "csrf_protection_enabled": false,
+        "csrf_protection_enabled": true,
         "csrf_token_header": "X-CSRF-Token",
         "csrf_cookie_name": "sentinelwaf_csrf",
         "csrf_exempt_paths": [
-            "/api/*",
             "/healthz"
         ],
         "blocking_anomaly_threshold": 4,

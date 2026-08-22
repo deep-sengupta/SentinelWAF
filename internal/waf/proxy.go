@@ -122,8 +122,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	clientIP := s.clientIP(r)
 	stateData, err := s.state.Read()
-	wafEnabled := err == nil && stateData.Enabled
-	if !wafEnabled {
+	if err != nil {
+		security.Apply(w.Header(), s.cfg.SecurityHeaders)
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write([]byte("SentinelWAF unavailable: WAF state could not be read\n"))
+		return
+	}
+	if !stateData.Enabled {
 		s.proxyRequest(w, r, requestID, clientIP, "waf disabled", false, requestBytes(r, nil))
 		return
 	}

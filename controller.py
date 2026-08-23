@@ -220,17 +220,22 @@ def listen_port(address):
         return None
 
 
+def safe_probe_bind_host(host):
+    bind_host = (host or "").strip()
+    if bind_host in ("", "0.0.0.0", "*"):
+        return "127.0.0.1"
+    if bind_host == "::":
+        return "::1"
+    return bind_host
+
+
 def port_available(address):
     host, port = split_listen_address(address)
     try:
         port_number = int(port)
     except (TypeError, ValueError):
         return True
-    bind_host = (host or "").strip()
-    if bind_host in ("", "0.0.0.0", "*"):
-        bind_host = "127.0.0.1"
-    elif bind_host == "::":
-        bind_host = "::1"
+    bind_host = safe_probe_bind_host(host)
     family = socket.AF_INET6 if ":" in bind_host else socket.AF_INET
     try:
         with socket.socket(family, socket.SOCK_STREAM) as sock:

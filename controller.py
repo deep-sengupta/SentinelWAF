@@ -226,10 +226,12 @@ def port_available(address):
         port_number = int(port)
     except (TypeError, ValueError):
         return True
-    bind_host = host or "0.0.0.0"
+    bind_host = (host or "").strip()
+    if bind_host in ("", "0.0.0.0", "*"):
+        bind_host = "127.0.0.1"
+    elif bind_host == "::":
+        bind_host = "::1"
     family = socket.AF_INET6 if ":" in bind_host else socket.AF_INET
-    if bind_host == "0.0.0.0":
-        family = socket.AF_INET
     try:
         with socket.socket(family, socket.SOCK_STREAM) as sock:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

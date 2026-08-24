@@ -43,7 +43,7 @@ def logo():
     "             +++",                  
     "              ++++",                
     "             *+++++",               
-    "             +++++++",              
+    "             +++++++",               
     "           ++++++++++",             
     "       ++ +++++++++++ +",           
     "      +++ +++++=+++++ ++",          
@@ -235,8 +235,8 @@ def port_available(address):
         port_number = int(port)
     except (TypeError, ValueError):
         return True
-    bind_host = safe_probe_bind_host(host)
-    family = socket.AF_INET6 if ":" in bind_host else socket.AF_INET
+    bind_host = "127.0.0.1"
+    family = socket.AF_INET
     try:
         with socket.socket(family, socket.SOCK_STREAM) as sock:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
